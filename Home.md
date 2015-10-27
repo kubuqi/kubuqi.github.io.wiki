@@ -1,1 +1,1 @@
-Welcome to the kubuqi.github.io wiki!
+Welcome to the kubuqi.github.io wiki!''''
