@@ -13,8 +13,11 @@ The building process have a nice log, but it lacks timestamp, which makes it har
 Two things deserve explanation here. Firstly, the “unbuffer” command. This is to force the shell to use an unbuffered pipe, so that every new line in the build log can be directed to the timestamper as soon as possible, and this should results in more accurate timestamps. Secondly, the “timestamper” command. This is actually a shell function I put into my .bashrc, which append a timestamp in front of a given input. The shell function is:
 
 `    timestamper()`
+
     `{`
+
         `awk '{now=strftime("%F %T ");sub(/^/, now);print}'`
+
     `}`
 
 
@@ -29,4 +32,5 @@ This heavy task is a Perl script, of a language I have zero knowledge. But googl
 
 
 **Ending words**
+
 If you can monitor and measure something then you CAN improve it … James Sandgathe
