@@ -8,7 +8,7 @@ My idea was simple: firstly to measure the build process, then to look for areas
 
 The building process have a nice log, but it lacks timestamp, which makes it hard to measure the time spent on every tasks.  Adding timestamp should provide good accuracy on most tasks, but lacking of knowledge in the build subsystem, I didn’t find an easy way to do this. Instead I relied on the old school linux methods: I "tail –f" the log file to redirect the real tiem output to a pipe, and append timestamp to the very begging of every line.
 
-[luzhan@somewhere BUILD_LOGS]$ unbuffer tail -f Sep-22-2015-01\:09\:06-PDT_build.log | timestamper > timed.log
+`[luzhan@somewhere BUILD_LOGS]$ unbuffer tail -f Sep-22-2015-01\:09\:06-PDT_build.log | timestamper > timed.log`
 
 Two things deserve explanation here. Firstly, the “unbuffer” command. This is to force the shell to use an unbuffered pipe, so that every new line in the build log can be directed to the timestamper as soon as possible, and this should results in more accurate timestamps. Secondly, the “timestamper” command. This is actually a shell function I put into my .bashrc, which append a timestamp in front of a given input. The shell function is:
 
