@@ -1,4 +1,4 @@
-I hate to change a single line of code, and then wait for more than 1 hour to see it in action.
+I hate to change a single line of code, and then wait for more than 1 hour to build it before seeing it in action.
 
 When I was in a tight development iteration cycle, trying out different ideas, this slowness drove me mad. So I decided to see if I can made my life easier. Fortunately, I just got a so called SDA environment — working directly from code server, which enabled me to exam the build process closely.
 
