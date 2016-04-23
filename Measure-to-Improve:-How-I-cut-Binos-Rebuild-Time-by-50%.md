@@ -32,7 +32,7 @@ This heavy task is a Perl script, of a language I have zero knowledge. But googl
 With following CLI I was able to see that LibXML was not only much faster, but also more efficient in terms of memory usage.
 With XPath: 
 
-        Command being timed: "./check_build_compat.pl -except /nobackup/luzhan/CSCui72936-main-0907_0449/build/compat/mcp/temporary_exception -curr /nobackup/luzhan/CSCui72936-main-0907_0449/linkfarm/stage-rp2/metafiles-i686/global.meta.xml -prev /nobackup/luzhan/CSCui72936-main-0907_0449/build/compat/mcp/BLD-03.01.04.S.global.meta.xml"
+        [luzhan@sjc-marsbu-003 scripts]$ /usr/bin/time -v ./check_build_compat.pl...
         User time (seconds): 61.35
         System time (seconds): 0.28
         Percent of CPU this job got: 99%
@@ -57,8 +57,6 @@ With XPath:
         Exit status: 0
 
 With LibXML:
-
-        Command being timed: "./check_build_compat.pl -except /nobackup/luzhan/CSCui72936-main-0907_0449/build/compat/mcp/temporary_exception -curr /nobackup/luzhan/CSCui72936-main-0907_0449/linkfarm/stage-rp2/metafiles-i686/global.meta.xml -prev /nobackup/luzhan/CSCui72936-main-0907_0449/build/compat/mcp/BLD-03.01.04.S.global.meta.xml"
         User time (seconds): 2.58
         System time (seconds): 0.07
         Percent of CPU this job got: 96%
