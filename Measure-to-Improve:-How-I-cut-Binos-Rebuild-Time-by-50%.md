@@ -28,6 +28,7 @@ This heavy task is a Perl script, of a language I have zero knowledge. But googl
 
 
 **Verify it**
+
 With following CLI I was able to see that LibXML was not only much faster, but also more efficient in terms of memory usage.
 With XPath: 
 
@@ -54,7 +55,6 @@ With XPath:
         Signals delivered: 0
         Page size (bytes): 4096
         Exit status: 0
-[luzhan@sjc-marsbu-003 scripts]$ 
 
 With LibXML:
 
