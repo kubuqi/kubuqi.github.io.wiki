@@ -84,4 +84,4 @@ With LibXML:
 
 **Ending words**
 
-If you can monitor and measure something then you CAN improve it --- James Sandgathe
+If you can monitor and measure something then you CAN improve it. --- James Sandgathe
