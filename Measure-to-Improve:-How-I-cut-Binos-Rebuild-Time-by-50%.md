@@ -57,6 +57,7 @@ With XPath:
         Exit status: 0
 
 With LibXML:
+
         User time (seconds): 2.58
         System time (seconds): 0.07
         Percent of CPU this job got: 96%
