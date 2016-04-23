@@ -29,7 +29,7 @@ This heavy task is a Perl script, of a language I have zero knowledge. But googl
 
 **Verify it**
 
-With following CLI I was able to see that LibXML was not only much faster, but also more efficient in terms of memory usage.
+With following CLI I was able to see that LibXML was not only much faster, but also more efficient in terms of memory usage. Notice the elapsed time and maximum RSS below.
 With XPath: 
 
         [luzhan@sjc-marsbu-003 scripts]$ /usr/bin/time -v ./check_build_compat.pl...
