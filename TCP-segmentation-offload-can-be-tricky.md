@@ -20,57 +20,60 @@ I reproduced the issue and captured the traffic going over our internal links,  
 To nail down the cause of this missing re-transmission, I searched git and scanned over changelog of [net/ipv4/tcp_output.c](http://lxr.free-electrons.com/source/net/ipv4/tcp_output.c), but saw no obvious patches. Then I played with ethtool to tune the e1000, and something interesting happened. I was unable to reproduce the issue, after I turn off all tcp hardware offload options. This makes me think TSO on e1000e_1.2.8 (released in 2010-06-23) might be not working as expected.
 
 By default the tcp segmentation offload is turned on.
-[harddisk/luzhan]$ ./ethtool -k eth2
-Offload parameters for eth2:
-rx-checksumming: on
-tx-checksumming: on
-scatter-gather: on
-tcp segmentation offload: on
-udp fragmentation offload: off
-generic segmentation offload: on
-[/harddisk/luzhan]$
+
+    [harddisk/luzhan]$ ./ethtool -k eth2
+    Offload parameters for eth2:
+    rx-checksumming: on
+    tx-checksumming: on
+    scatter-gather: on
+    tcp segmentation offload: on
+    udp fragmentation offload: off
+    generic segmentation offload: on
+    [/harddisk/luzhan]$
 
 
 Netstat report was not pretty in TCP stats:
-[/]$ netstat -s
-…
-Tcp:
-    706 active connections openings
-    31 passive connection openings
-    0 failed connection attempts
-    40 connection resets received
-    18 connections established
-    12287805 segments received
-    13565555 segments send out
-    **13445 segments retransmited**	<- 1 pak among 1000 got retransmitted, is less than ideal given EOBC connection from FP to RP.
-    0 bad segments received.
-40 resets sent
-…
+
+    [/]$ netstat -s
+    …
+    Tcp:
+        706 active connections openings
+        31 passive connection openings
+        0 failed connection attempts
+        40 connection resets received
+        18 connections established
+        12287805 segments received
+        13565555 segments send out
+        **13445 segments retransmited**	<- 1 pak among 1000 got retransmitted, is less than ideal given EOBC connection from FP to RP.
+        0 bad segments received.
+    40 resets sent
+    …
 
 When I turned off all offload options, I was unable to reproduce the issue, and netstat result looks much better:
-[/harddisk/tracelogs]$ /harddisk/luke/ethtool-x86_64 -k eth0
-Offload parameters for eth0:
-rx-checksumming: on
-tx-checksumming: off
-scatter-gather: off
-tcp segmentation offload: off
-udp fragmentation offload: off
-generic segmentation offload: off
-[harddisk/tracelogs]$ netstat -s
-…
-Tcp:
-    53 active connections openings
-    9 passive connection openings
-    0 failed connection attempts
-    0 connection resets received
-    18 connections established
-    1204123 segments received
-    2976126 segments send out
-    **3 segments retransmited**		<- Only 3 retransmitts, which were there before I tuned the NIC.
-    0 bad segments received.
-    0 resets sent
-…
-[/harddisk/tracelogs]$
+
+    [/harddisk/tracelogs]$ /harddisk/luke/ethtool-x86_64 -k eth0
+    Offload parameters for eth0:
+    rx-checksumming: on
+    tx-checksumming: off
+    scatter-gather: off
+    tcp segmentation offload: off
+    udp fragmentation offload: off
+    generic segmentation offload: off
+    [harddisk/tracelogs]$ netstat -s
+    …
+    Tcp:
+        53 active connections openings
+        9 passive connection openings
+        0 failed connection attempts
+        0 connection resets received
+        18 connections established
+        1204123 segments received
+        2976126 segments send out
+        **3 segments retransmited**		<- Only 3 retransmitts, which were there before I tuned the NIC.
+        0 bad segments received.
+        0 resets sent
+    …
+    [/harddisk/tracelogs]$
 
 To double confirm, I used nuttcp to put stress on the tcp/ip stack, and with default setting, I saw the tcp throughput indeed dropped to zero after some time, and netstats revealed retransmition issue as well. When I turned off TSO, then things would became peaceful and the numbers looked good.
 
