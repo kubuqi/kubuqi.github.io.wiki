@@ -20,10 +20,10 @@ I reproduced the issue and captured the traffic going over our internal links,  
 To nail down the cause of this missing re-transmission, I searched git and scanned over changelog of [net/ipv4/tcp_output.c](http://lxr.free-electrons.com/source/net/ipv4/tcp_output.c), but saw no obvious patches. Then I played with ethtool to tune the e1000, and something interesting happened. I was unable to reproduce the issue, after I turn off all tcp hardware offload options. This makes me think TSO on e1000e_1.2.8(released in 2010-06-23) might be not working as expected.
 
 By default the tcp segmentation offload is turned on.
-`[harddisk/luzhan]$ ./ethtool -k eth2`
-`Offload parameters for eth2:`
-`rx-checksumming: on`
-`tx-checksumming: on`
+`[harddisk/luzhan]$ ./ethtool -k eth2
+Offload parameters for eth2:
+rx-checksumming: on
+tx-checksumming: on`
 `scatter-gather: on`
 `tcp segmentation offload: on`
 `udp fragmentation offload: off`
