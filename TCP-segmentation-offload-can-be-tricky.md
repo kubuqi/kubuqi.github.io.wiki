@@ -10,67 +10,67 @@ For next couple of days I focused on the IPC code. I read the code to understand
 
 At this stage I was pretty sure something went wrong with the TCP layer, but what & how exactly was still unknown. Somehow I thought of bring up the tcpdump to check the traffic. Even though it was inside the same box, the IPC actually went through the tcp/ip stack and down to a switch chip on board, therefore I should be able to capture it.
 
-###TCPDUMP Time
+###tcpdump Time
 
 I reproduced the issue and captured the traffic going over our internal links,  and dig into it. Then it is obvious that the sending side was not re-transmitting a missed tcp segment. With this segment missing, the following send actions pushed the send window boundary up, and eventually the send window would became full, and we stuck there. Eventually the re-transmitting timed out and we closed the connection, which is about 900 seconds later.
 
 
-###ethtool time
+###ethtool Time
 
-To nail down the cause of this missing re-transmission, I searched git and scanned over changelog of [net/ipv4/tcp_output.c](http://lxr.free-electrons.com/source/net/ipv4/tcp_output.c), but saw no obvious patches. Then I played with ethtool to tune the e1000, and something interesting happened. I was unable to reproduce the issue, after I turn off all tcp hardware offload options. This makes me think TSO on e1000e_1.2.8(released in 2010-06-23) might be not working as expected.
+To nail down the cause of this missing re-transmission, I searched git and scanned over changelog of [net/ipv4/tcp_output.c](http://lxr.free-electrons.com/source/net/ipv4/tcp_output.c), but saw no obvious patches. Then I played with ethtool to tune the e1000, and something interesting happened. I was unable to reproduce the issue, after I turn off all tcp hardware offload options. This makes me think TSO on e1000e_1.2.8 (released in 2010-06-23) might be not working as expected.
 
 By default the tcp segmentation offload is turned on.
-`[harddisk/luzhan]$ ./ethtool -k eth2
+[harddisk/luzhan]$ ./ethtool -k eth2
 Offload parameters for eth2:
 rx-checksumming: on
-tx-checksumming: on`
-`scatter-gather: on`
-`tcp segmentation offload: on`
-`udp fragmentation offload: off`
-`generic segmentation offload: on`
-`[/harddisk/luzhan]$`
+tx-checksumming: on
+scatter-gather: on
+tcp segmentation offload: on
+udp fragmentation offload: off
+generic segmentation offload: on
+[/harddisk/luzhan]$
 
 
 Netstat report was not pretty in TCP stats:
-`[/]$ netstat -s`
-`…`
-`Tcp:`
-    `706 active connections openings`
-    `31 passive connection openings`
-    `0 failed connection attempts`
-    `40 connection resets received`
-    `18 connections established`
-    `12287805 segments received`
-    `13565555 segments send out`
-    `**13445 segments retransmited**	<- 1 pak among 1000 got retransmitted, is less than ideal given EOBC connection from FP to RP.`
-    `0 bad segments received.`
-`40 resets sent`
-`…`
+[/]$ netstat -s
+…
+Tcp:
+    706 active connections openings
+    31 passive connection openings
+    0 failed connection attempts
+    40 connection resets received
+    18 connections established
+    12287805 segments received
+    13565555 segments send out
+    **13445 segments retransmited**	<- 1 pak among 1000 got retransmitted, is less than ideal given EOBC connection from FP to RP.
+    0 bad segments received.
+40 resets sent
+…
 
 When I turned off all offload options, I was unable to reproduce the issue, and netstat result looks much better:
-`[/harddisk/tracelogs]$ /harddisk/luke/ethtool-x86_64 -k eth0`
-`Offload parameters for eth0:`
-`rx-checksumming: on`
-`tx-checksumming: off`
-`scatter-gather: off`
-`tcp segmentation offload: off`
-`udp fragmentation offload: off`
-`generic segmentation offload: off`
-`[harddisk/tracelogs]$ netstat -s`
-`…`
-`Tcp:`
-    `53 active connections openings`
-    `9 passive connection openings`
-    `0 failed connection attempts`
-    `0 connection resets received`
-    `18 connections established`
-    `1204123 segments received`
-    `2976126 segments send out`
-    `**3 segments retransmited**		<- Only 3 retransmitts, which was there before I tune the NIC.`
-    `0 bad segments received.`
-    `0 resets sent`
-`…`
-`[/harddisk/tracelogs]$`
+[/harddisk/tracelogs]$ /harddisk/luke/ethtool-x86_64 -k eth0
+Offload parameters for eth0:
+rx-checksumming: on
+tx-checksumming: off
+scatter-gather: off
+tcp segmentation offload: off
+udp fragmentation offload: off
+generic segmentation offload: off
+[harddisk/tracelogs]$ netstat -s
+…
+Tcp:
+    53 active connections openings
+    9 passive connection openings
+    0 failed connection attempts
+    0 connection resets received
+    18 connections established
+    1204123 segments received
+    2976126 segments send out
+    **3 segments retransmited**		<- Only 3 retransmitts, which were there before I tuned the NIC.
+    0 bad segments received.
+    0 resets sent
+…
+[/harddisk/tracelogs]$
 
 To double confirm, I used nuttcp to put stress on the tcp/ip stack, and with default setting, I saw the tcp throughput indeed dropped to zero after some time, and netstats revealed retransmition issue as well. When I turned off TSO, then things would became peaceful and the numbers looked good.
 
